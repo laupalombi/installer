@@ -92,6 +92,28 @@ describe("wizard-shell", () => {
     ).to.equal("Start over");
   });
 
+  it("puts the footer note on the right, or beside Cancel when asked", async () => {
+    const el = await fixture<WizardShell>(
+      html`<wizard-shell footer-note="Keep this open"></wizard-shell>`
+    );
+    const root = el.shadowRoot!;
+    expect(
+      root.querySelector(".footer-right .footer-note")!.textContent
+    ).to.equal("Keep this open");
+    expect(root.querySelector(".footer-left .footer-note")).to.not.exist;
+
+    el.footerNoteStart = true;
+    await el.updateComplete;
+    expect(
+      root.querySelector(".footer-left .footer-note")!.textContent
+    ).to.equal("Keep this open");
+    expect(root.querySelector(".footer-right .footer-note")).to.not.exist;
+
+    el.footerNote = "";
+    await el.updateComplete;
+    expect(root.querySelector(".footer-note")).to.not.exist;
+  });
+
   it("keeps Back disabled while hidden", async () => {
     const el = await fixture<WizardShell>(
       html`<wizard-shell hide-back></wizard-shell>`

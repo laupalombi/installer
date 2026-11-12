@@ -7,20 +7,13 @@ import {
   renderHomeAssistantLink,
   renderIpUrlPlaceholder,
 } from "../utils/device-access.js";
-import {
-  EXTERNAL_LINK_HINT_STYLE,
-  EXTERNAL_LINK_REL,
-  EXTERNAL_LINK_TARGET,
-  homeAssistantUrl,
-  openExternalLink,
-} from "../utils/external-url.js";
-import "@home-assistant/webawesome/dist/components/button/button.js";
 import "../components/install-success.js";
+import "../components/open-home-assistant.js";
 
 /**
- * The last step for a device: once Home Assistant is ready, a button opens
- * it at the address the waiting step found it at, where it asks for an
- * account itself. A wait that was skipped may not have found it, or not
+ * The last step for a device: once Home Assistant is ready, it offers to open
+ * it in the browser, at the address the waiting step found it at, or in the
+ * app, where it asks for an account itself. A wait that was skipped may not have found it, or not
  * seen it finish, so then it says how long to wait and how to find it
  * without the installer.
  */
@@ -31,10 +24,6 @@ export class DeviceDoneView extends LitElement {
       display: block;
       min-height: 100%;
     }
-
-    .open {
-      margin: 0 0 2rem;
-    }
   `;
 
   private readonly _wizard = new WizardStateController(this);
@@ -44,23 +33,24 @@ export class DeviceDoneView extends LitElement {
     if (ipAddress && homeAssistantReady) {
       return html`
         <install-success
+          .status=${localize("views.device_done_view.installed")}
           .subtitle=${localize("views.device_done_view.subtitle_ready")}
-        >
-          <p class="open" slot="action">
-            <wa-button
-              pill
-              variant="brand"
-              href=${homeAssistantUrl(ipAddress)}
-              target=${EXTERNAL_LINK_TARGET}
-              rel=${EXTERNAL_LINK_REL}
-              @click=${openExternalLink}
-              >${localize("views.device_done_view.open_home_assistant")}<span
-                style=${EXTERNAL_LINK_HINT_STYLE}
-                >${` ${localize("common.opens_in_browser")}`}</span
-              ></wa-button
-            >
-          </p>
-        </install-success>
+          .companion=${false}
+          .steps=${[
+            {
+              title: localize("views.device_done_view.open_home_assistant"),
+              content: html`<open-home-assistant
+                address=${ipAddress}
+              ></open-home-assistant>`,
+            },
+            {
+              title: localize("views.device_done_view.create_account"),
+              description: localize(
+                "views.device_done_view.create_account_description"
+              ),
+            },
+          ]}
+        ></install-success>
       `;
     }
 

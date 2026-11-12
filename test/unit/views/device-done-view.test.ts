@@ -22,27 +22,36 @@ describe("device-done-view", () => {
     };
   }
 
-  it("opens Home Assistant with one button where the device answered", async () => {
+  it("offers the browser and the app where the device answered", async () => {
     wizardState.setSelections({
       ipAddress: "192.0.2.60",
       homeAssistantReady: true,
     });
     const { success, steps } = await render();
 
-    expect(success.shadowRoot!.textContent).to.contain("You're all set!");
-    expect(success.subtitle).to.equal("Home Assistant is ready on your device");
-    expect(steps).to.be.empty;
+    expect(success.shadowRoot!.textContent).to.contain("You're all set");
     expect(
-      success.shadowRoot!.querySelector<HTMLElement>(".next-steps")!.hidden
-    ).to.be.true;
-    const button = success.querySelector("wa-button")!;
-    expect(button.parentElement!.assignedSlot!.name).to.equal("action");
+      success.shadowRoot!.querySelector(".status")!.textContent
+    ).to.contain("Installed");
+    expect(success.subtitle).to.equal("Home Assistant is ready on your device");
+    expect(
+      [...success.shadowRoot!.querySelectorAll(".step-title")].map(
+        (title) => title.textContent
+      )
+    ).to.deep.equal(["Open Home Assistant", "Create your account"]);
+    // The titled steps are not plain text steps
+    expect(steps).to.be.empty;
+
+    const open = success.shadowRoot!.querySelector("open-home-assistant")!;
+    await open.updateComplete;
+    const button = open.shadowRoot!.querySelector("wa-button")!;
     expect(button.getAttribute("variant")).to.equal("brand");
     expect(button.getAttribute("href")).to.equal("http://192.0.2.60");
-    expect(button.textContent).to.equal(
-      "Open Home Assistant Opens in your browser."
-    );
-    expect(success.companion).to.be.true;
+    expect(button.textContent).to.contain("192.0.2.60");
+    expect(button.textContent).to.contain("Opens in your browser.");
+    expect(open.shadowRoot!.querySelector("svg.qr")).to.exist;
+    // The app is offered by the QR code, not by the store links
+    expect(success.companion).to.be.false;
   });
 
   it("says to wait when the wait was skipped before Home Assistant was ready", async () => {

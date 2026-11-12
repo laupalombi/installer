@@ -39,7 +39,7 @@ describe("install-success", () => {
     await emulateMedia({ colorScheme: "light" });
   });
 
-  it("puts Casita beside the next steps under the heading when wide, and above it when narrow", async () => {
+  it("puts Casita beside the heading when wide, and above it when narrow", async () => {
     const container = fixtureSync<HTMLDivElement>(html`
       <div style="width: 736px">
         <install-success
@@ -53,17 +53,14 @@ describe("install-success", () => {
     const bounds = (selector: string) =>
       el.shadowRoot!.querySelector(selector)!.getBoundingClientRect();
 
-    // The smallest window leaves 736px: the next steps fit beside Casita,
-    // and the heading spans both
+    // The smallest window leaves 736px: the heading fits beside Casita, and
+    // the next steps follow under both
     expect(bounds(".mascot-container").right).to.be.at.most(
-      bounds(".details").left
+      bounds(".heading").left
     );
-    expect(bounds(".heading").bottom).to.be.at.most(
-      bounds(".mascot-container").top
-    );
-    expect(bounds(".heading").bottom).to.be.at.most(bounds(".details").top);
-    expect(bounds(".mascot-container").width).to.equal(140);
-    expect(bounds(".details").right).to.be.at.most(
+    expect(bounds(".hero").bottom).to.be.at.most(bounds(".next-steps").top);
+    expect(bounds(".mascot-container").width).to.equal(160);
+    expect(bounds(".next-steps").right).to.be.at.most(
       container.getBoundingClientRect().right
     );
 
@@ -74,9 +71,9 @@ describe("install-success", () => {
     );
   });
 
-  it("keeps Casita above the heading without next steps, however wide", async () => {
+  it("keeps the app links under the heading without next steps, centered with it when narrow", async () => {
     const container = fixtureSync<HTMLDivElement>(html`
-      <div style="width: 736px">
+      <div style="width: 500px">
         <install-success .subtitle=${"Ready."}
           ><p slot="action">Open</p></install-success
         >
@@ -98,6 +95,32 @@ describe("install-success", () => {
     expect(center(".companion-section")).to.be.closeTo(center("h2"), 1);
   });
 
+  it("shows what happened above the heading, and a titled step's detail under its title", async () => {
+    const el = await fixture<InstallSuccess>(
+      html`<install-success
+        .status=${"Installed"}
+        .steps=${[
+          {
+            title: "Open it",
+            description: "Anywhere",
+            content: html`<b>Choices</b>`,
+          },
+        ]}
+      ></install-success>`
+    );
+    const root = el.shadowRoot!;
+    expect(root.querySelector(".status")!.textContent).to.contain("Installed");
+    expect(root.querySelector(".step-title")!.textContent).to.equal("Open it");
+    expect(root.querySelector(".step-description")!.textContent).to.equal(
+      "Anywhere"
+    );
+    expect(root.querySelector(".step-content b")).to.exist;
+    // Without a status, there is no label
+    el.status = "";
+    await el.updateComplete;
+    expect(root.querySelector(".status")).to.not.exist;
+  });
+
   it("numbers the next steps in a labelled list", async () => {
     const el = await fixture<InstallSuccess>(
       html`<install-success
@@ -106,7 +129,7 @@ describe("install-success", () => {
       ></install-success>`
     );
     expect(el.shadowRoot!.querySelector("h2")!.textContent).to.equal(
-      "You're all set!"
+      "You're all set"
     );
     expect(el.shadowRoot!.querySelector(".subtitle")!.textContent).to.equal(
       "Installed on the fixture."
@@ -138,7 +161,7 @@ describe("install-success", () => {
 
     // Chrome names the next steps' heading as it shows it, in capitals
     expect(headingOutline(await fullA11ySnapshot())).to.deep.equal([
-      [2, "You're all set!"],
+      [2, "You're all set"],
       [3, "NEXT STEPS"],
       [3, "Get the Home Assistant Companion App"],
     ]);

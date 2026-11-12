@@ -108,7 +108,9 @@ test("stopping a flash continues from the step while it stops", async ({
   await expect(page.getByRole("dialog")).toHaveCount(0);
   // Cancel hid while the dialog had the focus to give back to it
   await expect(cancel(page)).toBeHidden();
-  const heading = page.locator("progress-view").getByRole("heading");
+  const heading = page
+    .locator("progress-view")
+    .getByRole("heading", { level: 2 });
   await expect(heading).toBeFocused();
   expect(await focusOnPage(page)).toBe(false);
   await expect(heading).toBeFocused();
@@ -145,14 +147,14 @@ test.describe("on a Mac", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(cancel(page)).toBeHidden();
     await expect(
-      page.locator("utm-progress-view").getByRole("heading")
+      page.locator("utm-progress-view").getByRole("heading", { level: 2 })
     ).toBeFocused();
 
     await page.clock.resume();
     await expect(
       page
         .locator("utm-success-view")
-        .getByRole("heading", { name: "You're all set!" })
+        .getByRole("heading", { name: "You're all set" })
     ).toBeFocused({ timeout: 30000 });
   });
 });

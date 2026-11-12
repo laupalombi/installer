@@ -324,6 +324,12 @@ export class AppShell extends LitElement {
         .hideFooter=${hideFooter}
         .hideBack=${hideBack}
         .hideNext=${hideNext}
+        .footerNote=${running && !this._installLeavable
+          ? localize("components.app_shell.keep_window_open")
+          : last
+            ? localize("components.app_shell.keeps_running")
+            : ""}
+        .footerNoteStart=${last}
         .cancelLabel=${last
           ? localize("components.app_shell.start_over")
           : localize("common.cancel")}

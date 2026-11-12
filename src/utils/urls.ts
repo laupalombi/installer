@@ -51,3 +51,6 @@ export const APP_STORE_URL =
   "https://apps.apple.com/app/home-assistant/id1099568401";
 export const GOOGLE_PLAY_URL =
   "https://play.google.com/store/apps/details?id=io.homeassistant.companion.android";
+
+/** The companion app's own page, which says where to get it for each phone */
+export const COMPANION_APP_URL = "https://companion.home-assistant.io/";

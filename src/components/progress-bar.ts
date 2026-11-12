@@ -20,7 +20,7 @@ export class ProgressBar extends LitElement {
     }
 
     wa-progress-bar {
-      --track-height: 8px;
+      --track-height: 12px;
       --indicator-color: var(--ha-primary-color);
       --track-color: var(--ha-border-color);
     }

@@ -36,10 +36,16 @@ const PANELS: {
     selector: ".status-card",
     own: { alignItems: "center", rowGap: "16px" },
   },
+  // The success step's cards are wider than the others, to fit its choices
   {
     tag: "install-success",
     selector: ".companion-section",
-    own: { rowGap: "16px" },
+    own: { rowGap: "16px", width: "600px" },
+  },
+  {
+    tag: "install-success",
+    selector: ".next-steps",
+    own: { rowGap: "16px", width: "600px" },
   },
 ];
 
@@ -104,7 +110,10 @@ describe("panel styles", () => {
         .map((style) => ("cssText" in style ? style.cssText : ""))
         .join("\n");
       expect(css, tag).to.contain(panelStyles.cssText);
-      expect(css.match(/--ha-card-border-radius/g), tag).to.have.length(1);
+      // One box for each panel the step draws
+      expect(css.match(/--ha-card-border-radius/g), tag).to.have.length(
+        PANELS.filter((panel) => panel.tag === tag).length
+      );
     }
   });
 });

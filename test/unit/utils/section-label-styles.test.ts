@@ -99,7 +99,7 @@ describe("section label styles", () => {
       textTransform: "uppercase",
       letterSpacing: "0.7px",
       marginTop: "0px",
-      marginBottom: "16px",
+      marginBottom: "0px",
     });
     // The panel's gap sets it apart from the app links
     expect(pick(root.querySelector("h3.companion-title")!, LOOK)).to.deep.equal(

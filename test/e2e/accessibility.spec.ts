@@ -382,7 +382,7 @@ test("a VM install moves the focus from Cancel as it hides", async ({
   // Creating the VM can't be stopped, so Cancel goes, in place
   await expect(cancel).toBeHidden({ timeout: 20000 });
   await expect(
-    page.locator("proxmox-progress-view").getByRole("heading")
+    page.locator("proxmox-progress-view").getByRole("heading", { level: 2 })
   ).toBeFocused();
   expect(await footer.boundingBox()).toEqual(before);
 });
@@ -676,7 +676,7 @@ test("disk installation keeps heading focus after the confirmation dialog closes
     .click();
   await expect(page.getByRole("dialog")).not.toBeVisible();
   await expect(
-    page.locator("progress-view").getByRole("heading")
+    page.locator("progress-view").getByRole("heading", { level: 2 })
   ).toBeFocused();
   await expect(
     page.locator("success-view").getByRole("heading", { name: "Almost there!" })

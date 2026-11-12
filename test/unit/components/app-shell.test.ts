@@ -38,6 +38,8 @@ interface WizardShell extends HTMLElement {
   hideBack: boolean;
   hideNext: boolean;
   cancelLabel: string;
+  footerNote: string;
+  footerNoteStart: boolean;
   updateComplete: Promise<boolean>;
 }
 
@@ -503,6 +505,11 @@ describe("app-shell", () => {
     expect(shellOf(el).hideBack).to.be.true;
     expect(shellOf(el).cancelLabel).to.equal("Start over");
     expect(shellOf(el).nextLabel).to.equal("Close");
+    // Home Assistant runs on, which the footer says beside Start over
+    expect(shellOf(el).footerNote).to.equal(
+      "Home Assistant keeps running after you close this"
+    );
+    expect(shellOf(el).footerNoteStart).to.be.true;
   });
 
   it("starts over from the welcome screen", async () => {
@@ -943,6 +950,11 @@ describe("app-shell", () => {
     it("asks first, and Keep installing carries on", async () => {
       expect(shellOf(el).hideFooter).to.be.false;
       expect(shellOf(el).hideNext).to.be.true;
+      // Leaving would stop it, which the footer says opposite Cancel
+      expect(shellOf(el).footerNote).to.equal(
+        "Keep this window open until installation is done"
+      );
+      expect(shellOf(el).footerNoteStart).to.be.false;
 
       fireEvent(shellOf(el), "wizard-cancel");
       await el.updateComplete;

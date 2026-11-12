@@ -70,7 +70,7 @@ describe("success-view next steps", () => {
     const el = await renderSuccess();
     // Home Assistant isn't there yet: the steps after this one find it
     expect(text(el)).to.contain("Almost there!");
-    expect(text(el)).not.to.contain("You're all set!");
+    expect(text(el)).not.to.contain("You're all set");
     expect(content(el).querySelector(".step-text a")).to.be.null;
     expect(text(el)).not.to.contain("Companion App");
     // Meanwhile, it notes what is on the network before the device starts

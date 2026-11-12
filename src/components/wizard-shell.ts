@@ -85,12 +85,21 @@ export class WizardShell extends LitElement {
 
       .footer-left {
         display: flex;
+        align-items: center;
         gap: 1rem;
       }
 
       .footer-right {
         display: flex;
+        align-items: center;
         gap: 1rem;
+      }
+
+      /* A word on where the install stands, in the footer's free half */
+      .footer-note {
+        margin: 0;
+        font-size: 0.8125rem;
+        color: var(--ha-secondary-text-color);
       }
 
       /* Thinner on a low window, like the header. Cancel and Next have no
@@ -164,6 +173,14 @@ export class WizardShell extends LitElement {
 
   @property({ type: String, attribute: "cancel-label" })
   cancelLabel = localize("common.cancel");
+
+  /** A note in the footer, on the right unless `footerNoteStart` */
+  @property({ type: String, attribute: "footer-note" })
+  footerNote = "";
+
+  /** Puts the note on the left, beside Cancel, so Next has the right */
+  @property({ type: Boolean, attribute: "footer-note-start" })
+  footerNoteStart = false;
 
   /** Hides the footer's buttons; the footer itself stays */
   @property({ type: Boolean, attribute: "hide-footer" })
@@ -268,8 +285,14 @@ export class WizardShell extends LitElement {
           <wa-button pill appearance="plain" @click=${this._onCancel}>
             ${this.cancelLabel}
           </wa-button>
+          ${this.footerNote && this.footerNoteStart
+            ? html`<p class="footer-note">${this.footerNote}</p>`
+            : nothing}
         </div>
         <div class="footer-right">
+          ${this.footerNote && !this.footerNoteStart
+            ? html`<p class="footer-note">${this.footerNote}</p>`
+            : nothing}
           <!-- A new label on the focused button isn't always read out -->
           <span class="sr-only" aria-live="polite"
             >${this.nextBusy ? this.nextLabel : ""}</span

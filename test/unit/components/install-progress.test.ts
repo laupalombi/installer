@@ -44,7 +44,7 @@ describe("install-progress", () => {
     for (const selector of [".parts", "h2", "progress-bar"]) {
       expect(bounds(selector).left, selector).to.equal(bounds(".details").left);
     }
-    expect(bounds("casita-mascot").width).to.equal(120);
+    expect(bounds("casita-mascot").width).to.equal(160);
     expect(bounds(".details").right).to.be.at.most(
       container.getBoundingClientRect().right
     );
@@ -264,9 +264,11 @@ describe("install-progress", () => {
     expect(list.getAttribute("role")).to.equal("list");
     expect(list.getAttribute("aria-label")).to.equal("Installation stages");
     const items = [...list.children];
-    expect(items.map((item) => item.textContent!.trim())).to.deep.equal([
+    expect(
+      items.map((item) => item.textContent!.replace(/\s+/g, " ").trim())
+    ).to.deep.equal([
       "Download image (completed)",
-      "Writing the image",
+      "Writing the image 0%",
       "Verify image",
     ]);
     // Nothing shows twice: the heading is the current stage's row
@@ -292,11 +294,13 @@ describe("install-progress", () => {
     expect(toggle.getAttribute("aria-expanded")).to.equal("true");
     expect(root.querySelector("h2")).to.equal(heading);
     expect(
-      [...list.children].map((item) => item.textContent!.trim())
+      [...list.children].map((item) =>
+        item.textContent!.replace(/\s+/g, " ").trim()
+      )
     ).to.deep.equal([
       "Download image (completed)",
       "Write image (completed)",
-      "Verifying the image",
+      "Verifying the image 0%",
     ]);
     expect(toggle.textContent!.trim()).to.equal("Step 3 of 3");
 

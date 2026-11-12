@@ -140,7 +140,7 @@ describe("shared install layouts", () => {
       const layout = view.shadowRoot!.querySelector("install-success")!;
       const content = layout.shadowRoot!;
       expect(content.querySelectorAll(".step-item").length).to.equal(
-        flow === "sbc" ? 0 : 3
+        flow === "sbc" ? 2 : 3
       );
       expect(content.querySelector(".subtitle")!.textContent).to.contain(
         flow === "sbc" ? "ready on your device" : "My home"
@@ -153,9 +153,13 @@ describe("shared install layouts", () => {
           "pve-test"
         );
       }
+      // The device's last step offers the browser and the app (a QR code),
+      // the others link the stores
       const link =
         flow === "sbc"
-          ? layout.querySelector("wa-button")!
+          ? content
+              .querySelector("open-home-assistant")!
+              .shadowRoot!.querySelector("wa-button")!
           : content.querySelector<HTMLAnchorElement>(".step-text a")!;
       link.click();
       for (const appLink of content.querySelectorAll<HTMLAnchorElement>(
@@ -163,11 +167,15 @@ describe("shared install layouts", () => {
       ))
         appLink.click();
       await settle();
-      expect(opened).to.deep.equal([
-        "http://192.0.2.50",
-        "https://apps.apple.com/app/home-assistant/id1099568401",
-        "https://play.google.com/store/apps/details?id=io.homeassistant.companion.android",
-      ]);
+      expect(opened).to.deep.equal(
+        flow === "sbc"
+          ? ["http://192.0.2.50"]
+          : [
+              "http://192.0.2.50",
+              "https://apps.apple.com/app/home-assistant/id1099568401",
+              "https://play.google.com/store/apps/details?id=io.homeassistant.companion.android",
+            ]
+      );
     });
   }
 });

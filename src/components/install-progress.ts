@@ -16,6 +16,7 @@ import {
 } from "./install-mascot.js";
 import "./progress-bar.js";
 import "./inline-notice.js";
+import "./companion-app-card.js";
 import { renderErrorHelp } from "../utils/installer-error.js";
 import { renderExternalLink } from "../utils/external-link.js";
 import { linkStyles } from "../utils/link-styles.js";
@@ -48,16 +49,26 @@ export class InstallProgress extends LitElement {
       :host {
         display: flex;
         flex-direction: column;
-        justify-content: center;
+        align-items: center;
+        gap: 2rem;
         min-height: 100%;
         container-type: inline-size;
       }
 
       /* Narrow, Casita stands above the details */
+      /* Centered in the room it has, by auto margins: unlike centering the
+         column, a screen taller than the window can still be scrolled to
+         its top */
       .layout {
         display: flex;
         flex-direction: column;
         align-items: center;
+        width: 100%;
+        margin-top: auto;
+      }
+
+      .layout:last-child {
+        margin-bottom: auto;
       }
 
       /* The heading included, so all text starts on one edge */
@@ -69,8 +80,8 @@ export class InstallProgress extends LitElement {
       }
 
       .mascot-container {
-        width: 120px;
-        height: 120px;
+        width: 160px;
+        height: 160px;
         margin-bottom: 2rem;
         display: flex;
         align-items: center;
@@ -142,9 +153,19 @@ export class InstallProgress extends LitElement {
         color: var(--ha-secondary-text-color);
       }
 
+      /* The heading's size, on its line at the other end */
       .percentage {
+        flex: none;
+        margin-inline-start: 1rem;
+        font-size: 1.375rem;
         font-weight: 500;
+        line-height: 1.3;
         color: var(--ha-text-color);
+        transition: font-size 0.3s ease;
+      }
+
+      .open .percentage {
+        font-size: 0.9375rem;
       }
 
       .progress-right {
@@ -164,17 +185,24 @@ export class InstallProgress extends LitElement {
         min-height: 1.25rem;
       }
 
+      /* The bytes and the speed on one line, set apart by a dot */
       .progress-left {
         display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.125rem;
+        flex-wrap: wrap;
+        align-items: baseline;
+        column-gap: 0.5rem;
+        font-family: var(--ha-font-family-code);
       }
 
       .speed {
         font-size: 0.75rem;
         color: var(--ha-secondary-text-color);
         min-height: 1.125rem;
+      }
+
+      .speed:not(:empty)::before {
+        content: "\\00b7";
+        margin-inline-end: 0.5rem;
       }
 
       .error-message {
@@ -235,8 +263,17 @@ export class InstallProgress extends LitElement {
       /* As tall as a stage's row once it shrinks to one */
       .current {
         display: flex;
-        align-items: center;
+        align-items: baseline;
         min-height: 1.75rem;
+      }
+
+      .current h2 {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .current .marker {
+        align-self: center;
       }
 
       .open h2 {
@@ -334,6 +371,10 @@ export class InstallProgress extends LitElement {
           margin-bottom: 0;
         }
       }
+
+      companion-app-card {
+        margin-bottom: auto;
+      }
     `,
   ];
 
@@ -372,6 +413,8 @@ export class InstallProgress extends LitElement {
   @property({ attribute: false }) errorHeading: string | null = null;
   /** A stop was asked for, which the heading says instead of the stage */
   @property({ type: Boolean }) stopping = false;
+  /** Offers the companion app below the progress, for the wait */
+  @property({ type: Boolean }) companion = false;
 
   /** Whether the stage list is open, which outlasts stage changes */
   @state() private _partsOpen = false;
@@ -460,6 +503,13 @@ export class InstallProgress extends LitElement {
                 <span class="status-dot active"></span>
               </span>
               <h2>${this.stopping ? this._title() : this.description}</h2>
+              ${this.measurable
+                ? html`<span class="percentage"
+                    >${formatNumber(this._percentage() / 100, {
+                      style: "percent",
+                    })}</span
+                  >`
+                : nothing}
             </li>
             ${upcoming.map((stage) => this._renderStage(stage, false))}
           </ol>
@@ -502,13 +552,6 @@ export class InstallProgress extends LitElement {
                       >
                     </div>
                     <div class="progress-right">
-                      <span class="percentage"
-                        >${this.measurable
-                          ? formatNumber(this._percentage() / 100, {
-                              style: "percent",
-                            })
-                          : ""}</span
-                      >
                       <span class="eta"
                         >${this.measurable &&
                         (this.totalBytes > 0 ||
@@ -540,6 +583,9 @@ export class InstallProgress extends LitElement {
           <slot name="help"></slot>
         </div>
       </div>
+      ${this.companion
+        ? html`<companion-app-card></companion-app-card>`
+        : nothing}
     `;
   }
 

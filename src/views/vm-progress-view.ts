@@ -198,6 +198,7 @@ export abstract class VmProgressView<
     const stage = this._stage;
     return html`
       <install-progress
+        companion
         .stages=${[...this._stages, ...WAIT_STAGES]
           .filter((id) => !(id in SHOWN_AS))
           .map((id) => ({

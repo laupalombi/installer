@@ -132,6 +132,7 @@ export class ProgressView extends InstallProgressView {
     const stage = this._progress?.stage || "downloading";
     return html`
       <install-progress
+        companion
         .stages=${STAGES.map((id) => ({
           id,
           label: this._getStageDescription(id),

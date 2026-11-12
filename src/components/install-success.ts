@@ -8,7 +8,7 @@ import { panelStyles } from "../utils/panel-styles.js";
 import { roomForMascotBeside } from "../utils/breakpoints.js";
 import { sectionLabelStyles } from "../utils/section-label-styles.js";
 import { getPlatform } from "../utils/platform.js";
-import { mdiApple, mdiGooglePlay } from "../utils/icons.js";
+import { mdiApple, mdiCheckCircle, mdiGooglePlay } from "../utils/icons.js";
 import { APP_STORE_URL, GOOGLE_PLAY_URL } from "../utils/urls.js";
 import { renderIcon } from "../utils/render-icon.js";
 import { renderCasitaHappy } from "./install-mascot.js";
@@ -17,6 +17,14 @@ import {
   ViewAccessibility,
   reducedMotionStyles,
 } from "../utils/view-accessibility.js";
+
+/** A step with a title of its own, under which its detail follows */
+export interface InstallSuccessStep {
+  title: string;
+  description?: string | TemplateResult;
+  /** What the step shows, such as the choices it offers */
+  content?: TemplateResult;
+}
 
 @customElement("install-success")
 export class InstallSuccess extends LitElement {
@@ -37,11 +45,18 @@ export class InstallSuccess extends LitElement {
         container-type: inline-size;
       }
 
-      /* Narrow, or without next steps, Casita stands above the heading */
+      /* Narrow, Casita stands above the heading */
       .layout {
         display: flex;
         flex-direction: column;
         align-items: center;
+      }
+
+      .hero {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        margin-bottom: 1.5rem;
       }
 
       .details {
@@ -52,14 +67,31 @@ export class InstallSuccess extends LitElement {
       }
 
       .mascot-container {
-        width: 140px;
-        height: 140px;
+        width: 160px;
+        height: 160px;
         margin-bottom: 1.5rem;
       }
 
       .casita-mascot {
         width: 100%;
         height: 100%;
+      }
+
+      .status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        margin: 0 0 0.25rem;
+        font-size: 0.9375rem;
+        font-weight: 500;
+        color: var(--ha-success-color);
+      }
+
+      .status svg {
+        width: 18px;
+        height: 18px;
+        fill: currentColor;
       }
 
       h2 {
@@ -75,25 +107,23 @@ export class InstallSuccess extends LitElement {
         margin: 0 0 2rem 0;
       }
 
+      /* The steps in a card, wide enough for the choices a step offers */
       .next-steps {
-        width: 100%;
-        max-width: var(--ha-content-width);
+        ${panelStyles}
+        gap: 1rem;
+        max-width: var(--ha-content-wide-width);
         text-align: start;
-        margin-bottom: 2rem;
-      }
-
-      .next-steps-title {
         margin-bottom: 1rem;
       }
 
-      .next-steps inline-notice {
-        margin-bottom: 1rem;
+      .next-steps[hidden] {
+        display: none;
       }
 
       .steps-list {
         display: flex;
         flex-direction: column;
-        gap: 0.75rem;
+        gap: 1.25rem;
         margin: 0;
         padding: 0;
         list-style: none;
@@ -129,6 +159,34 @@ export class InstallSuccess extends LitElement {
         }
       }
 
+      /* A step with a title: its detail under it, and its choices below */
+      .step-body {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: 0.25rem;
+        min-width: 0;
+      }
+
+      .step-title {
+        margin: 0;
+        padding-top: 2px;
+        font-size: 1rem;
+        font-weight: 500;
+        line-height: 1.5;
+        color: var(--ha-text-color);
+      }
+
+      .step-description {
+        margin: 0;
+        font-size: 0.9375rem;
+        color: var(--ha-secondary-text-color);
+      }
+
+      .step-content {
+        margin-top: 0.5rem;
+      }
+
       .step-text {
         font-size: 1rem;
         color: var(--ha-text-color);
@@ -143,6 +201,7 @@ export class InstallSuccess extends LitElement {
       .companion-section {
         ${panelStyles}
         gap: 1rem;
+        max-width: var(--ha-content-wide-width);
       }
 
       .companion-title {
@@ -194,8 +253,8 @@ export class InstallSuccess extends LitElement {
       .tip-section {
         width: 100%;
         box-sizing: border-box;
-        max-width: var(--ha-content-width);
-        margin-bottom: 2rem;
+        max-width: var(--ha-content-wide-width);
+        margin-bottom: 1rem;
         padding: 1rem;
         background-color: var(--wa-color-brand-fill-quiet);
         border-radius: var(--ha-small-border-radius);
@@ -212,42 +271,38 @@ export class InstallSuccess extends LitElement {
         color: var(--ha-primary-color);
       }
 
-      /* Wide enough, Casita stands beside the next steps, under the heading,
-         so the artwork doesn't push them down and out of view */
+      /* Wide enough, Casita stands beside the heading, so the artwork
+         doesn't push the next steps down and out of view */
       @container ${roomForMascotBeside} {
-        /* Casita stays level with the top of the next steps, however far
-           down they run */
-        .beside {
-          flex-flow: row wrap;
+        .hero {
+          flex-direction: row;
           justify-content: center;
-          align-items: flex-start;
-          column-gap: 3rem;
+          gap: 3rem;
+          width: 100%;
+          max-width: var(--ha-content-wide-width);
+          text-align: start;
         }
 
-        /* Casita is hidden from assistive technology, so moving the heading
-           above it leaves the reading order as it was */
-        .beside .heading {
-          order: -1;
-          flex-basis: 100%;
+        .status {
+          justify-content: flex-start;
         }
 
-        /* The other steps' spacing under their subtitle */
         .subtitle {
           margin-bottom: 1.5rem;
         }
 
-        /* No basis, so the details share Casita's line even where they have
-           to narrow to fit */
-        .beside .details {
-          align-items: stretch;
-          flex: 1 1 0;
-          max-width: var(--ha-content-width);
+        .hero .heading {
+          flex: 1;
           min-width: 0;
         }
 
-        .beside .mascot-container {
+        .mascot-container {
           flex-shrink: 0;
           margin-bottom: 0;
+        }
+
+        .layout > .details {
+          max-width: var(--ha-content-wide-width);
         }
       }
     `,
@@ -255,8 +310,14 @@ export class InstallSuccess extends LitElement {
   /** What the heading says, if not that all is set */
   @property({ attribute: false }) heading: string | null = null;
   @property({ attribute: false }) subtitle: string | TemplateResult = "";
+  /** Above the heading, with a check: what happened, such as "Installed" */
+  @property({ attribute: false }) status = "";
   /** Under "Next steps", which is left out without any */
-  @property({ attribute: false }) steps: (string | TemplateResult)[] = [];
+  @property({ attribute: false }) steps: (
+    | string
+    | TemplateResult
+    | InstallSuccessStep
+  )[] = [];
   /** A step before the first, numbered 0, that may be skipped */
   @property({ attribute: false }) optionalStep: string | TemplateResult = "";
   @property({ attribute: false }) tip: string | TemplateResult = "";
@@ -278,15 +339,22 @@ export class InstallSuccess extends LitElement {
           : "";
 
     return html`
-      <div class=${this.steps.length ? "layout beside" : "layout"}>
-        <div class="mascot-container" aria-hidden="true">
-          ${renderCasitaHappy()}
-        </div>
-        <div class="heading">
-          <h2>${title}</h2>
-          <p class="subtitle">${this.subtitle}</p>
-          <!-- On the heading's axis, with what it follows from -->
-          <slot name="action"></slot>
+      <div class="layout">
+        <div class="hero">
+          <div class="mascot-container" aria-hidden="true">
+            ${renderCasitaHappy()}
+          </div>
+          <div class="heading">
+            ${this.status
+              ? html`<p class="status">
+                  ${renderIcon(mdiCheckCircle)}<span>${this.status}</span>
+                </p>`
+              : ""}
+            <h2>${title}</h2>
+            <p class="subtitle">${this.subtitle}</p>
+            <!-- On the heading's axis, with what it follows from -->
+            <slot name="action"></slot>
+          </div>
         </div>
         <div class="details">
           <div class="next-steps" ?hidden=${!this.steps.length}>
@@ -311,7 +379,7 @@ export class InstallSuccess extends LitElement {
                 (step, index) => html`
                   <li class="step-item">
                     <span class="badge">${index + 1}</span>
-                    <span class="step-text">${step}</span>
+                    ${this._renderStep(step)}
                   </li>
                 `
               )}
@@ -356,6 +424,21 @@ export class InstallSuccess extends LitElement {
         </div>
       </div>
     `;
+  }
+
+  private _renderStep(step: string | TemplateResult | InstallSuccessStep) {
+    if (typeof step === "string" || !("title" in step)) {
+      return html`<span class="step-text">${step}</span>`;
+    }
+    return html`<div class="step-body">
+      <h4 class="step-title">${step.title}</h4>
+      ${step.description
+        ? html`<p class="step-description">${step.description}</p>`
+        : ""}
+      ${step.content
+        ? html`<div class="step-content">${step.content}</div>`
+        : ""}
+    </div>`;
   }
 }
 

@@ -155,8 +155,13 @@ test("waits for the device the drive starts until Home Assistant is ready", asyn
     timeout: 30000,
   });
   await expect(
-    done.getByRole("link", { name: "Open Home Assistant" })
+    done.getByRole("link", { name: /192\.168\.1\.101/ })
   ).toHaveAttribute("href", "http://192.168.1.101");
-  await expect(done.getByRole("list", { name: "Next steps" })).toBeHidden();
+  // The steps are the browser, or the app by its QR code, and the account
+  await expect(
+    done.getByRole("list", { name: "Next steps" }).getByRole("heading", {
+      name: "Open Home Assistant",
+    })
+  ).toBeVisible();
   await expect(next(page)).toHaveText("Close");
 });
